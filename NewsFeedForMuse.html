@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Market News — Solarized</title>
+
+<style>
+  /* ---------- Solarized palette ---------- */
+  :root {
+    --yellow:#b58900; --orange:#cb4b16; --red:#dc322f; --magenta:#d33682;
+    --violet:#6c71c4; --blue:#268bd2; --cyan:#2aa198; --green:#859900;
+  }
+
+  [data-theme="dark"] {
+    --bg:#002b36;          /* base03 */
+    --card:#073642;        /* base02 */
+    --line:#12505f;
+    --text:#93a1a1;        /* base1  */
+    --strong:#eee8d5;      /* base2  */
+    --muted:#657b83;       /* base00 */
+    --hover:#12505f;
+  }
+
+  [data-theme="light"] {
+    --bg:#fdf6e3;          /* base3  */
+    --card:#eee8d5;        /* base2  */
+    --line:#d9d0b6;
+    --text:#586e75;        /* base01 */
+    --strong:#073642;
+    --muted:#7c8f8f;
+    --hover:#d9d0b6;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, html[data-theme="dark"] { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .25s ease, color .25s ease;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    max-width: 1600px;
+    margin: 0 auto 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    color: var(--strong);
+  }
+  h1 span { color: var(--blue); }
+
+  .tagline {
+    margin: .4rem 0 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .72rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .toolbar { display: flex; align-items: center; gap: .85rem; }
+
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .live::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1;   box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 40%, transparent); }
+    50%      { opacity: .55; box-shadow: 0 0 0 5px transparent; }
+  }
+
+  #themeToggle {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .75rem;
+    letter-spacing: .05em;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: .5rem .85rem;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background-color .2s;
+  }
+  #themeToggle:hover { color: var(--strong); border-color: var(--blue); }
+  #themeToggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+  /* ---------- Grid ---------- */
+  .grid {
+    max-width: 1560px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: border-color .2s, background-color .25s;
+  }
+  .card:hover { border-color: var(--muted); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--c, var(--blue));
+    box-shadow: 0 0 8px var(--c, var(--blue));
+    flex: none;
+  }
+
+  .card-head h2 {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--strong);
+  }
+
+  .idx {
+    margin-left: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .68rem;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+
+  /* ---------- Feed ---------- */
+  .feed {
+    height: clamp(380px, 54vh, 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .feed::-webkit-scrollbar { width: 8px; }
+  .feed::-webkit-scrollbar-track { background: transparent; }
+  .feed::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  .feed::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  .feed tv-news-feed {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    /* Skins the widget to the solarized palette; it also auto-detects
+       dark/light from the inherited CSS color-scheme. */
+    --tv-widget-background-color: var(--card);
+    --tv-widget-text-color: var(--strong);
+    --tv-widget-text-secondary-color: var(--text);
+    --tv-widget-text-tertiary-color: var(--muted);
+    --tv-widget-border-color: var(--line);
+    --tv-widget-attribution-border-color: var(--line);
+    --tv-widget-hover-background-color: var(--hover);
+    --tv-widget-link-color: var(--blue);
+    --tv-widget-accent-color: var(--blue);
+    --tv-widget-focus-outline-color: var(--blue);
+    --tv-widget-scrollbar-color: var(--line);
+    --tv-widget-positive-color: var(--green);
+    --tv-widget-negative-color: var(--red);
+    --tv-widget-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  footer {
+    max-width: 1600px;
+    margin: 1.75rem auto 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .7rem;
+    letter-spacing: .06em;
+    color: var(--muted);
+    text-align: center;
+  }
+  footer a { color: var(--blue); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live::before { animation: none; }
+    body, .card, #themeToggle { transition: none; }
+  }
+</style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>Market <span>News</span></h1>
+      <p class="tagline">TradingView · live feeds · solarized</p>
+    </div>
+    <div class="toolbar">
+      <span class="live">Live</span>
+      <button id="themeToggle" type="button" aria-label="Toggle color theme">Light</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="card-head">
+        <span class="dot" style="--c: var(--yellow)"></span>
+        <h2>Futures</h2>
+        <span class="idx">01</span>
+      </div>
+      <div class="feed">
+        <tv-news-feed item-size="normal" assets-type="futures"></tv-news-feed>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="dot" style="--c: var(--cyan)"></span>
+        <h2>Forex</h2>
+        <span class="idx">02</span>
+      </div>
+      <div class="feed">
+        <tv-news-feed item-size="normal" assets-type="forex"></tv-news-feed>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="dot" style="--c: var(--blue)"></span>
+        <h2>Stocks</h2>
+        <span class="idx">03</span>
+      </div>
+      <div class="feed">
+        <tv-news-feed item-size="normal" assets-type="stocks"></tv-news-feed>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="dot" style="--c: var(--magenta)"></span>
+        <h2>Indices</h2>
+        <span class="idx">04</span>
+      </div>
+      <div class="feed">
+        <tv-news-feed item-size="normal" assets-type="indices"></tv-news-feed>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="dot" style="--c: var(--orange)"></span>
+        <h2>Crypto</h2>
+        <span class="idx">05</span>
+      </div>
+      <div class="feed">
+        <tv-news-feed item-size="normal" assets-type="crypto"></tv-news-feed>
+      </div>
+    </section>
+  </main>
+
+  <footer>Data by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a></footer>
+
+  <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-news-feed.js"></script>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('themeToggle');
+
+      function apply(theme) {
+        root.setAttribute('data-theme', theme);
+        btn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+        btn.setAttribute('aria-pressed', theme === 'light');
+        try { localStorage.setItem('news-theme', theme); } catch (e) {}
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem('news-theme'); } catch (e) {}
+      var prefersLight = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: light)').matches;
+
+      apply(saved || (prefersLight ? 'light' : 'dark'));
+
+      btn.addEventListener('click', function () {
+        apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+    })();
+  </script>
+</body>
+</html>

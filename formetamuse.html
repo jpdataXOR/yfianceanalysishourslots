@@ -1,3 +1,581 @@
-<script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Market Terminal — Solarized Gold</title>
+  <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
 
-<tv-advanced-chart symbol="KRAKEN:BTCUSD" interval="15" hide-legend timezone="Australia/Sydney" chart-type="heikin-ashi" hide-volume studies='["STD;ROC"]' watchlist="IG:NASDAQ,IG:VOLATILITYINDEX,IG:SILVER,IG:NIKKEI,IG:COPPER,IG:USDJPY,IG:USDCHF,IG:ASX,KRAKEN:BTCUSD" allow-symbol-change hide-snapshot-button></tv-advanced-chart>
+      /* Solarized Light */
+      --base3: #fdf6e3;
+      --base2: #eee8d5;
+      --base1: #93a1a1;
+      --base0: #839496;
+      --base00: #657b83;
+      --base01: #586e75;
+      --base02: #073642;
+      --base03: #002b36;
+      --yellow: #b58900;
+      --orange: #cb4b16;
+      --red: #dc322f;
+      --magenta: #d33682;
+      --violet: #6c71c4;
+      --blue: #268bd2;
+      --cyan: #2aa198;
+      --green: #859900;
+
+      --gold-line: rgba(181, 137, 0, 0.3);
+      --gold-soft: rgba(181, 137, 0, 0.1);
+
+      /* TradingView widget palette — Solarized Gold */
+      --tv-widget-background-color: #fdf6e3;
+      --tv-widget-popup-background-color: #fdf6e3;
+      --tv-widget-text-color: #073642;
+      --tv-widget-text-secondary-color: #586e75;
+      --tv-widget-text-tertiary-color: #93a1a1;
+      --tv-widget-border-color: #d9d0b8;
+      --tv-widget-accent-color: #b58900;
+      --tv-widget-link-color: #b58900;
+      --tv-widget-hover-background-color: rgba(181, 137, 0, 0.08);
+      --tv-widget-selected-border-color: #b58900;
+      --tv-widget-focus-outline-color: #b58900;
+      --tv-widget-loader-color: #b58900;
+      --tv-widget-positive-color: #859900;
+      --tv-widget-negative-color: #dc322f;
+      --tv-widget-positive-line-color: #859900;
+      --tv-widget-negative-line-color: #dc322f;
+      --tv-widget-positive-area-top-color: rgba(133, 153, 0, 0.4);
+      --tv-widget-positive-area-bottom-color: rgba(133, 153, 0, 0.02);
+      --tv-widget-negative-area-top-color: rgba(220, 50, 47, 0.4);
+      --tv-widget-negative-area-bottom-color: rgba(220, 50, 47, 0.02);
+      --tv-widget-chart-grid-color: rgba(147, 161, 161, 0.2);
+      --tv-widget-chart-plot-one: #b58900;
+      --tv-widget-chart-plot-two: #268bd2;
+      --tv-widget-chart-plot-three: #2aa198;
+      --tv-widget-chart-plot-four: #6c71c4;
+      --tv-widget-chart-plot-five: #d33682;
+      --tv-widget-chart-plot-neutral: #586e75;
+      --tv-widget-legend-text-color: #073642;
+      --tv-widget-scales-font-color: #586e75;
+      --tv-widget-scrollbar-color: rgba(147, 161, 161, 0.45);
+      --tv-widget-tooltip-background-color: #073642;
+      --tv-widget-tooltip-text-color: #fdf6e3;
+      --tv-widget-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      color: var(--base02);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(1100px 620px at 8% -8%, rgba(181, 137, 0, 0.18), transparent 62%),
+        radial-gradient(900px 560px at 100% 0%, rgba(38, 139, 210, 0.08), transparent 58%),
+        radial-gradient(900px 700px at 50% 115%, rgba(42, 161, 152, 0.07), transparent 62%),
+        linear-gradient(180deg, var(--base3) 0%, #f8f1de 100%);
+    }
+
+    ::selection {
+      background: var(--yellow);
+      color: var(--base3);
+    }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding: 0 26px 24px;
+    }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 86px;
+      padding: 14px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background:
+        linear-gradient(145deg, #d9ad2c 0%, var(--yellow) 52%, #8f6b00 100%);
+      box-shadow:
+        0 8px 18px rgba(181, 137, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+    }
+
+    .brand-mark svg { display: block; }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      color: var(--base02);
+    }
+
+    .brand-text p {
+      margin: 4px 0 0;
+      font-size: 0.63rem;
+      font-weight: 650;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--base0);
+    }
+
+    .topbar-rule {
+      width: 1px;
+      height: 34px;
+      background: linear-gradient(180deg, transparent, var(--gold-line), transparent);
+      margin-left: 6px;
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .clock {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      padding-right: 2px;
+    }
+
+    .clock .zone {
+      font-size: 0.57rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--base0);
+    }
+
+    .clock .time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--base01);
+      letter-spacing: 0.02em;
+    }
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(133, 153, 0, 0.36);
+      background: rgba(133, 153, 0, 0.09);
+      color: #657800;
+      font-size: 0.59rem;
+      font-weight: 750;
+      letter-spacing: 0.16em;
+    }
+
+    .live .pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(133, 153, 0, 0.55);
+      animation: pulse 2.4s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(133, 153, 0, 0.5); }
+      60% { box-shadow: 0 0 0 7px rgba(133, 153, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(133, 153, 0, 0); }
+    }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--gold-line);
+      border-radius: 9px;
+      background: rgba(253, 246, 227, 0.7);
+      color: var(--base01);
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease,
+        color 0.16s ease, transform 0.16s ease;
+    }
+
+    .icon-button:hover {
+      background: var(--base2);
+      border-color: rgba(181, 137, 0, 0.6);
+      color: var(--yellow);
+      transform: translateY(-1px);
+    }
+
+    .icon-button:focus-visible,
+    .icon-button:active {
+      outline: 2px solid var(--yellow);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Workspace ---------- */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .panel {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--gold-line);
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(253, 246, 227, 0.86) 0%, rgba(238, 232, 213, 0.92) 100%);
+      box-shadow:
+        0 32px 80px rgba(7, 54, 66, 0.14),
+        0 2px 0 rgba(255, 255, 255, 0.55) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+      animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px) scale(0.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* animated gold hairline across the top */
+    .panel::before {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(181, 137, 0, 0.15) 18%,
+        var(--yellow) 45%,
+        #e8c35a 50%,
+        var(--yellow) 55%,
+        rgba(181, 137, 0, 0.15) 82%,
+        transparent 100%
+      );
+      background-size: 220% 100%;
+      animation: shimmer 9s linear infinite;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 120% 0; }
+      to { background-position: -120% 0; }
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(181, 137, 0, 0.16);
+      background: linear-gradient(180deg, rgba(253, 246, 227, 0.72), rgba(253, 246, 227, 0.28));
+    }
+
+    .panel-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: 6px;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--base01);
+      white-space: nowrap;
+    }
+
+    .panel-title .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(181, 137, 0, 0.14);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border: 1px solid rgba(181, 137, 0, 0.26);
+      border-radius: 6px;
+      background: rgba(181, 137, 0, 0.06);
+      color: #8a6a00;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .panel-note {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--base0);
+      white-space: nowrap;
+    }
+
+    .panel-note svg { flex: 0 0 auto; }
+
+    .chart-wrap {
+      flex: 1;
+      min-height: 380px;
+      background: var(--base3);
+    }
+
+    .chart-wrap tv-advanced-chart {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .panel-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 18px;
+      border-top: 1px solid rgba(181, 137, 0, 0.14);
+      background: rgba(238, 232, 213, 0.55);
+      color: var(--base0);
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .panel-foot .hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-foot kbd {
+      font-family: inherit;
+      font-size: 0.56rem;
+      padding: 2px 5px;
+      border: 1px solid rgba(147, 161, 161, 0.45);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      background: rgba(253, 246, 227, 0.7);
+      color: var(--base01);
+    }
+
+    .attribution {
+      color: var(--base1);
+      text-decoration: none;
+      transition: color 0.16s ease;
+    }
+
+    .attribution:hover { color: var(--yellow); }
+
+    @media (max-width: 860px) {
+      .shell { padding: 0 12px 12px; }
+      .topbar { min-height: 72px; gap: 12px; }
+      .topbar-rule { display: none; }
+      .brand-text p { display: none; }
+      .clock { display: none; }
+      .panel { border-radius: 15px; }
+      .panel-head { padding: 11px 13px; }
+      .panel-note { display: none; }
+      .panel-foot { padding: 8px 13px; }
+      .chart-wrap { min-height: 340px; }
+    }
+
+    @media (max-width: 520px) {
+      .brand-text h1 { font-size: 1.02rem; }
+      .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+      .live { display: none; }
+      .panel-left { gap: 6px; }
+      .chip:last-child { display: none; }
+      .panel-foot .hint kbd { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="10" width="3" height="8" rx="1" fill="#fdf6e3" opacity="0.92"/>
+            <rect x="9.5" y="5" width="3" height="13" rx="1" fill="#fdf6e3"/>
+            <rect x="16" y="8" width="3" height="10" rx="1" fill="#fdf6e3" opacity="0.78"/>
+            <path d="M4.5 7.5v2M11 3v2M17.5 5.5v2" stroke="#fdf6e3" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Market Terminal</h1>
+          <p>Solarized Gold · Multi-Market Monitor</p>
+        </div>
+      </div>
+
+      <div class="topbar-rule" aria-hidden="true"></div>
+
+      <div class="topbar-right">
+        <div class="clock">
+          <span class="zone">Sydney</span>
+          <span class="time" id="clock">--:--:--</span>
+        </div>
+        <span class="live"><span class="pulse" aria-hidden="true"></span>Live</span>
+        <button class="icon-button" id="fullscreen" type="button"
+                title="Toggle fullscreen (F)" aria-label="Toggle fullscreen" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel" aria-label="Advanced market chart">
+        <div class="panel-head">
+          <div class="panel-left">
+            <span class="panel-title"><span class="dot" aria-hidden="true"></span>Advanced Chart</span>
+            <span class="chip">Heikin Ashi</span>
+            <span class="chip">15 min</span>
+            <span class="chip">ROC</span>
+          </div>
+          <span class="panel-note">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 12.5 6 8l3 2.5L14 4" stroke="currentColor" stroke-width="1.4"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            9 instruments in watchlist
+          </span>
+        </div>
+
+        <div class="chart-wrap">
+          <tv-advanced-chart symbol="KRAKEN:BTCUSD" interval="15" hide-legend timezone="Australia/Sydney" theme="light" chart-type="heikin-ashi" hide-volume studies='["STD;ROC"]' watchlist="IG:NASDAQ,IG:VOLATILITYINDEX,IG:SILVER,IG:NIKKEI,IG:COPPER,IG:USDJPY,IG:USDCHF,IG:ASX,KRAKEN:BTCUSD" allow-symbol-change hide-snapshot-button></tv-advanced-chart>
+        </div>
+
+        <div class="panel-foot">
+          <span class="hint"><kbd>Drag</kbd> pan <kbd>Scroll</kbd> zoom <kbd>Use watchlist</kbd> switch market</span>
+          <a class="attribution" href="https://www.tradingview.com/" target="_blank" rel="noopener">
+            Charts by TradingView
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const clockEl = document.getElementById('clock');
+    const clockFormat = new Intl.DateTimeFormat('en-AU', {
+      timeZone: 'Australia/Sydney',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+
+    function updateClock() {
+      clockEl.textContent = clockFormat.format(new Date());
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const fullscreenBtn = document.getElementById('fullscreen');
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    document.addEventListener('fullscreenchange', () => {
+      fullscreenBtn.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key.toLowerCase() !== 'f') return;
+      if (event.target instanceof HTMLElement &&
+          (event.target.isContentEditable ||
+           /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault();
+      toggleFullscreen();
+    });
+  </script>
+</body>
+</html>
